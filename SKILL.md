@@ -53,7 +53,7 @@ SCAN_ROOT=<選定路徑> bash scan-local.sh > "$OUT" 2>&1
 ```
 
 - **L0**：偵測 `~/.ai-global/` symlink，避免重複掃描（邏輯詳見腳本）
-- **L1**：列舉 agents_md、skills、agents、commands、rules、plugins
+- **L1**：列舉 agents_md、skills（含 skill 附帶的腳本與參考文件）、agents、commands、rules、plugins
 - **L2**：輸出掃描模式、規則命中、檔案清單、檔案內容（見下方「讀取掃描輸出」）
 
 > **全域掃描**：對 `patterns.md` 中每個工具目錄執行一次 L0–L2，symlink 目錄自動跳過。

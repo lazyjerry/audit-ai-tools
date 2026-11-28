@@ -44,6 +44,26 @@ list_dir() {
   find -L "$DIR" "$@" 2>/dev/null || true
 }
 
+# 列舉 skills 目錄：SKILL.md 之外，skill 附帶的腳本與參考文件也要掃。
+# 沒有副檔名的檔案以開頭的 #! 辨識是不是腳本；圖片等其他副檔名不列
+list_skill_files() {
+  list_dir "$1" -type f ! -path "*/node_modules/*" ! -path "*/.git/*" |
+  while IFS= read -r FILE; do
+    case "${FILE##*/}" in
+      *.md | *.json | *.js | *.mjs | *.cjs | *.ts | *.sh | *.py | *.yaml | *.yml | *.toml | \
+        Makefile | makefile | GNUmakefile | Dockerfile)
+        echo "$FILE"
+        ;;
+      *.*) ;;
+      *)
+        if [ "$(head -c 2 "$FILE" 2>/dev/null)" = "#!" ]; then
+          echo "$FILE"
+        fi
+        ;;
+    esac
+  done
+}
+
 list_items() {
   local ROOT="$1"
 
@@ -52,8 +72,8 @@ list_items() {
     2>/dev/null | grep -v "/.git/" || true
 
   # skills
-  list_dir "$ROOT/skills" -name "SKILL.md"
-  list_dir "$ROOT/skill"  -name "SKILL.md"   # opencode
+  list_skill_files "$ROOT/skills"
+  list_skill_files "$ROOT/skill"   # opencode
 
   # agents
   list_dir "$ROOT/agents"    -maxdepth 2 -name "*.md"
