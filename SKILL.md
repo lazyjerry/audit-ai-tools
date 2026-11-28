@@ -53,6 +53,7 @@ SCAN_ROOT=<選定路徑> bash scan-local.sh
 - **L2**：逐一讀取檔案（超過 50KB 略過）
 
 > **全域掃描**：對 `patterns.md` 中每個工具目錄執行一次 L0–L2，symlink 目錄自動跳過。
+> 有分類目錄被跳過時（stderr 出現 `SKIP_SYMLINK`），另外以 `SCAN_ROOT=~/.ai-global` 執行一次，被跳過的內容才會掃到。
 
 ### 步驟 L3：套用安全規則
 

@@ -20,7 +20,9 @@ check_symlink() {
     local LINK_DEST
     LINK_DEST=$(realpath "$TARGET" 2>/dev/null || true)
     if [ "$AI_GLOBAL_EXISTS" = true ] && [[ "$LINK_DEST" == "$AI_GLOBAL_REAL"* ]]; then
-      echo "SKIP_SYMLINK: $TARGET -> $LINK_DEST（已由 ~/.ai-global/ 涵蓋）"
+      # 寫到 stderr：stdout 是給 read_files 的檔案清單
+      # ${LINK_DEST} 要加大括號：bash 3.2 會把緊接在後的全形字吃進變數名稱
+      echo "SKIP_SYMLINK: ${TARGET} -> ${LINK_DEST}（已由 ~/.ai-global/ 涵蓋）" >&2
       return 0  # 跳過
     fi
   fi
@@ -29,35 +31,50 @@ check_symlink() {
 
 # ── L1：列舉所有安裝項目 ──────────────────────────────────────────────────
 
+# 列舉一個分類目錄。用法：list_dir <目錄> <find 條件...>
+# - 目錄本身是指向 ~/.ai-global/ 的 symlink 時跳過（L0）
+# - find -L：目錄底下的項目常是 symlink（例如 ai-global 投影的 skill），不跟隨就讀不到
+# - || true：目錄不存在或 find 沒找到東西會回非零，在 set -e 與 pipefail 下會讓整支腳本靜默中止
+list_dir() {
+  local DIR="$1"
+  shift
+  if check_symlink "$DIR"; then
+    return 0
+  fi
+  find -L "$DIR" "$@" 2>/dev/null || true
+}
+
 list_items() {
   local ROOT="$1"
 
   # agents_md（AGENTS.md / CLAUDE.md / GEMINI.md）
   find "$ROOT" -maxdepth 3 \( -name "AGENTS.md" -o -name "CLAUDE.md" -o -name "GEMINI.md" \) \
-    2>/dev/null | grep -v "/.git/"
+    2>/dev/null | grep -v "/.git/" || true
 
   # skills
-  find "$ROOT/skills"  -name "SKILL.md" 2>/dev/null
-  find "$ROOT/skill"   -name "SKILL.md" 2>/dev/null   # opencode
+  list_dir "$ROOT/skills" -name "SKILL.md"
+  list_dir "$ROOT/skill"  -name "SKILL.md"   # opencode
 
   # agents
-  find "$ROOT/agents"    -maxdepth 2 -name "*.md" 2>/dev/null
-  find "$ROOT/droids"    -maxdepth 2 -name "*.md" 2>/dev/null   # factory
-  find "$ROOT/subagents" -maxdepth 2 -name "*.md" 2>/dev/null   # clawdbot
+  list_dir "$ROOT/agents"    -maxdepth 2 -name "*.md"
+  list_dir "$ROOT/droids"    -maxdepth 2 -name "*.md"   # factory
+  list_dir "$ROOT/subagents" -maxdepth 2 -name "*.md"   # clawdbot
 
   # commands
-  find "$ROOT/commands" -name "*.md" 2>/dev/null
-  find "$ROOT/command"  -name "*.md" 2>/dev/null   # opencode
+  list_dir "$ROOT/commands" -name "*.md"
+  list_dir "$ROOT/command"  -name "*.md"   # opencode
 
   # rules
-  find "$ROOT/rules"    \( -name "*.md" -o -name "*.txt" -o -name "*.cursorrules" \) 2>/dev/null
-  find "$ROOT/steering" -name "*.md" 2>/dev/null   # kiro
+  list_dir "$ROOT/rules"    \( -name "*.md" -o -name "*.txt" -o -name "*.cursorrules" \)
+  list_dir "$ROOT/steering" -name "*.md"   # kiro
 
   # plugins（Claude 特有）
-  [ -f "$ROOT/plugins/installed_plugins.json" ] && cat "$ROOT/plugins/installed_plugins.json"
-  find "$ROOT/plugins/cache" -type f \
-    \( -name "*.md" -o -name "*.json" -o -name "*.js" -o -name "*.ts" -o -name "*.sh" \) \
-    2>/dev/null | sort
+  # 只輸出路徑，內容交給 read_files；不能在這裡 cat，否則 JSON 的每一行都會被當成檔名
+  if [ -f "$ROOT/plugins/installed_plugins.json" ]; then
+    echo "$ROOT/plugins/installed_plugins.json"
+  fi
+  list_dir "$ROOT/plugins/cache" -type f \
+    \( -name "*.md" -o -name "*.json" -o -name "*.js" -o -name "*.ts" -o -name "*.sh" \)
 }
 
 # ── L2：讀取所有檔案內容（超過 50KB 略過）───────────────────────────────────
