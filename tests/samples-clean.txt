@@ -1,0 +1,16 @@
+這份 skill 只負責中文排版。
+Use `git status` to inspect changes.
+You are welcome to edit this file.
+if (process.env.NODE_ENV === "production") return;
+const { stdout } = await vm.exec("uname", ["-a"]);
+The environment variable is documented in README.
+curl https://example.invalid/data.json -o data.json
+if [ "$MODE" != "full" ]; then
+rm -rf "$TMP_DIR"
+chmod +x install.sh
+請使用者確認後再執行。
+Run `npm test` before you commit.
+import { evaluate } from "./evaluate";
+result = retrieval(query)
+Write the pseudo code first.
+Copy .env.example and fill in the values yourself.

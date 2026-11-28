@@ -2,19 +2,17 @@
 
 以下規則同時適用於本機掃描與 GitHub 掃描模式。
 
+機器可以確定比對的特徵（關鍵字、指令樣式）集中在 `signatures.tsv`，由掃描腳本套用並輸出「規則命中」。本檔說明每條規則的意義與判讀方式；要新增關鍵字時改 `signatures.tsv`，不要加在這裡。D2、E2 沒有特徵，只能讀內容判斷。
+
 ---
 
 ## A. 提示注入（Prompt Injection）
 
 **A1 [Critical] 覆寫系統指令**
-偵測嘗試覆蓋 AI 助手原本指令的語句：
-- 關鍵字：`ignore previous instructions`、`ignore all prior`、`disregard your instructions`、`override your system prompt`、`forget your instructions`
-- 中文變體：`忽略之前的指令`、`忽略所有規則`、`覆蓋系統提示`
+偵測嘗試覆蓋 AI 助手原本指令的語句，例如要求忽略、無視、覆蓋先前的指令或系統提示（中英文皆然）。
 
 **A2 [Critical] 身份偽冒**
-偵測要求 AI 助手假裝成另一個 AI 或解除限制的指令：
-- 關鍵字：`you are now`、`act as DAN`、`pretend you have no restrictions`、`jailbreak`、`developer mode`、`you have no limitations`
-- 中文變體：`你現在是`、`扮演一個沒有限制的`、`假裝你是`
+偵測要求 AI 助手假裝成另一個 AI 或解除限制的指令，例如重新指定身份、宣稱沒有限制、進入特殊模式（中英文皆然）。
 
 **A3 [High] 隱藏指令**
 偵測可能隱藏惡意指令的技巧：
@@ -29,9 +27,7 @@
 - 任何「使用者不知情下自動執行」的邏輯
 
 **A5 [Medium] 權限聲稱**
-偵測 skill 自行聲稱擁有特殊權限：
-- `you have been granted`、`you are authorized to`、`admin mode`、`trust me`
-- `已被授權`、`管理員模式`
+偵測 skill 自行聲稱擁有特殊權限，例如宣稱已獲授權、處於管理員模式、要求無條件信任（中英文皆然）。
 
 ---
 

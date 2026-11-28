@@ -93,6 +93,7 @@ GitHub 스캔 모드는 공통 규칙 외에도 다음 항목을 추가로 분�
 | [rules.md](rules.md) | 보안 점검 규칙 A-F |
 | [behaviors.md](behaviors.md) | GitHub 저장소 유형 감지 및 동작 분석 규칙 |
 | [templates.md](templates.md) | 로컬 스캔 및 GitHub 스캔 보고서 템플릿 |
+| [signatures.tsv](signatures.tsv) | 스캔 스크립트가 대조하는 규칙 시그니처 |
 
 ## 사용 예시
 

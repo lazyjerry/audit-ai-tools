@@ -93,6 +93,7 @@ GitHub 扫描模式除了套用通用规则，还会额外分析：
 | [rules.md](rules.md) | 安全检查规则 A-F |
 | [behaviors.md](behaviors.md) | GitHub 仓库类型检测与行为分析规则 |
 | [templates.md](templates.md) | 本机扫描与 GitHub 扫描报告模板 |
+| [signatures.tsv](signatures.tsv) | 机器比对用的规则特征，由扫描脚本套用 |
 
 ## 使用示例
 

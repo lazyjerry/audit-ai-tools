@@ -10,6 +10,7 @@ BRANCH="${BRANCH:-}"   # 空字串表示使用預設分支
 
 # CLONE_URL 可由呼叫端覆寫（測試用本機 file:// 倉庫），預設為 GitHub
 CLONE_URL="${CLONE_URL:-https://github.com/${OWNER}/${REPO}.git}"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"   # 之後會 cd 進暫存倉庫，先記下來
 SCAN_TMP=$(mktemp -d)
 
 cleanup() { rm -rf "$SCAN_TMP"; }
@@ -42,7 +43,7 @@ find . -maxdepth 3 -type f \( \
   -name "*.prompt.md" -o -name "*.instructions.md" \
 \) 2>/dev/null | sort
 
-# ── G3：讀取所有相關檔案（超過 50KB 略過）────────────────────────────────
+# ── G3：輸出檔案清單、規則命中與內容（由 scan-report.sh 處理）────────────
 
 # 沒有副檔名的腳本（install、setup、bin/ 下的工具）：以開頭的 #! 辨識
 list_extensionless_scripts() {
@@ -54,23 +55,13 @@ list_extensionless_scripts() {
   done
 }
 
-echo "=== 相關檔案內容 ==="
 find . -type f \( \
   -name "*.md" -o -name "*.json" -o -name "*.js" -o -name "*.ts" -o \
   -name "*.sh" -o -name "*.py" -o -name "*.yaml" -o -name "*.yml" -o \
   -name "*.toml" -o -name ".cursorrules" -o -name ".windsurfrules" -o \
   -name "Makefile" -o -name "makefile" -o -name "GNUmakefile" -o -name "Dockerfile" \
 \) ! -path "*/node_modules/*" ! -path "*/.git/*" 2>/dev/null | \
-cat - <(list_extensionless_scripts) | sort -u | \
-while IFS= read -r FILE; do
-  SIZE=$(wc -c < "$FILE" 2>/dev/null || echo 0)
-  if [ "$SIZE" -gt 51200 ]; then
-    echo "[SKIP: 超過 50KB] $FILE"
-  else
-    echo "=== $FILE ==="
-    cat "$FILE"
-  fi
-done
+cat - <(list_extensionless_scripts) | sort -u | bash "$SCRIPT_DIR/scan-report.sh"
 
 # ── G4：取得倉庫元資料（需安裝 gh CLI）────────────────────────────────────
 

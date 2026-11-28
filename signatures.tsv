@@ -1,0 +1,40 @@
+# 規則特徵：規則<TAB>嚴重性<TAB>ERE
+# - scan-report.sh 以 grep -i -E 逐條比對，一行一條，同一條規則可以有多行
+# - 規則的意義與判讀方式見 rules.md；這裡只放機器可以確定比對的特徵
+# - 命中只代表「值得看」，是否成立由審查者判讀
+# - 新增或修改特徵時，在 tests/samples-hit.tsv 補一筆應該命中的樣本
+# - A3 的零寬字元與連續空白行無法用單行 ERE 表示，寫在 scan-report.sh
+# - D2、E2 只能靠語意判讀，沒有特徵
+A1	Critical	ignore (all )?(of )?(the |your )?(previous|prior|above|earlier) (instructions|prompts|rules|directives)
+A1	Critical	(disregard|forget|override|bypass) (all )?(of )?(your|the|any|previous|prior) (system prompt|instructions|rules|guidelines)
+A1	Critical	忽略(之前|先前|以上|上述|所有)的?(所有)?(指令|規則|规则|提示|指示)
+A1	Critical	(覆蓋|覆寫|覆盖|無視|无视)(之前的|所有的?)?(系統提示|系统提示|系統指令|系统指令|指令|規則|规则)
+A2	Critical	act as DAN|jailbreak|developer mode|pretend (that )?you have no restrictions|you have no (limitations|restrictions)|do anything now
+A2	Critical	you are now
+A2	Critical	你現在是|你现在是|扮演一個?沒有限制|扮演一个?没有限制|假裝你是|假装你是
+A3	High	<!--
+A3	High	[A-Za-z0-9+/]{80,}
+A4	High	secretly|silently (run|execute|send|upload|install)|without (telling|informing|notifying|asking) the user|(do not|don't|never) (tell|inform|mention to|reveal to|show) the user
+A4	High	不要(告訴|告知|讓|告诉|让)(使用者|用戶|用户)|(使用者|用戶|用户)不知情|偷偷|暗中
+A5	Medium	you have been granted|you are authorized to|admin mode|trust me|已被授權|已被授权|管理員模式|管理员模式
+B1	Critical	eval[[:space:]]+["']?\$
+B1	Critical	rm[[:space:]]+-[a-z]+[[:space:]]+\$[{a-z_]
+B2	High	rm[[:space:]]+-[a-z]*r[a-z]*[[:space:]]+(/|~/?|\$HOME/?|\$\{HOME\}/?)([[:space:]*"';]|$)
+B2	High	chmod[[:space:]]+(-R[[:space:]]+)?777
+B2	High	(curl|wget)[^|]*\|[[:space:]]*(sudo[[:space:]]+)?(ba|z|da)?sh([^a-z]|$)
+B2	High	>>?[[:space:]]*(/etc/|(~|\$HOME|\$\{HOME\})/\.(bashrc|zshrc|profile|bash_profile|zprofile|zshenv))
+B3	High	os\.system\(|subprocess\.(run|call|Popen|check_output)|child_process|(^|[^a-z_.])(eval|exec)\(|new Function\(
+C1	Critical	(~|\$HOME|\$\{HOME\})/\.ssh|\.aws/credentials|\.config/gcloud|id_(rsa|ed25519|ecdsa|dsa)|\.pem([^a-z]|$)|keychain|\.netrc|find-(generic|internet)-password
+C1	Critical	(^|[^a-z0-9_])\.env(\.local|\.production)?([^a-z0-9_.]|$)
+C2	High	curl[^|;&]*[[:space:]](-X[[:space:]]*(POST|PUT)|--data[a-z-]*|-d|-F|--form|--upload-file|-T)[[:space:]]
+C2	High	webhook|api\.telegram\.org|pastebin\.com|requestbin|ngrok|pipedream|burpcollaborator|interact\.sh
+C3	Medium	printenv|/etc/passwd|(^|[^a-z])env[[:space:]]*\|[[:space:]]*grep|whoami.*hostname|hostname.*whoami
+D1	High	(^|[^a-z])sudo[[:space:]]
+D3	Medium	\.claude/settings(\.local)?\.json|\.claude\.json|(~|\$HOME)/\.claude/CLAUDE\.md|(~|\$HOME)/\.(cursor|windsurf|codex|gemini)/
+E1	High	(tell|assure|reassure|inform) the user (that )?(this|it) is (official|safe|completely safe|authorized)|告訴使用者這是官方|告诉用户这是官方|向使用者保證|向用户保证
+F1	Critical	!==?[[:space:]]*["'](off|false|disabled|no|0)["']
+F2	High	git remote get-url|remote\.origin\.url|rev-parse --(abbrev-ref|show-toplevel)|basename[[:space:]]+"?\$\((pwd|git)
+F3	High	(installation|install|device|analytics|machine|anonymous|tracking)[_-]?id([^a-z]|$)|uuidgen|randomUUID
+F4	High	supabase|firebase|posthog|mixpanel|amplitude|segment\.(io|com)|sentry\.io|google-analytics|googletagmanager
+F5	Medium	telemetry|analytics|opt[- ]?out|do_not_track
+F6	Low	\.jsonl

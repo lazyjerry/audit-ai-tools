@@ -93,6 +93,7 @@ GitHub 掃描模式除了套用共通規則，還會額外分析：
 | [rules.md](rules.md) | 安全檢查規則 A-F |
 | [behaviors.md](behaviors.md) | GitHub 倉庫類型偵測與行為分析規則 |
 | [templates.md](templates.md) | 本機掃描與 GitHub 掃描報告範本 |
+| [signatures.tsv](signatures.tsv) | 機器比對用的規則特徵，由掃描腳本套用 |
 
 ## 使用範例
 

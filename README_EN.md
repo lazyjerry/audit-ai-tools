@@ -93,6 +93,7 @@ If results need to be saved after scanning, the skill also provides a correspond
 | [rules.md](rules.md) | Security check rules A–F |
 | [behaviors.md](behaviors.md) | GitHub repository type detection and behavior analysis rules |
 | [templates.md](templates.md) | Report templates for local and GitHub scans |
+| [signatures.tsv](signatures.tsv) | Rule signatures matched by the scan scripts |
 
 ## Usage Examples
 

@@ -20,7 +20,7 @@ check_symlink() {
     local LINK_DEST
     LINK_DEST=$(realpath "$TARGET" 2>/dev/null || true)
     if [ "$AI_GLOBAL_EXISTS" = true ] && [[ "$LINK_DEST" == "$AI_GLOBAL_REAL"* ]]; then
-      # 寫到 stderr：stdout 是給 read_files 的檔案清單
+      # 寫到 stderr：stdout 是給 scan-report.sh 的檔案清單
       # ${LINK_DEST} 要加大括號：bash 3.2 會把緊接在後的全形字吃進變數名稱
       echo "SKIP_SYMLINK: ${TARGET} -> ${LINK_DEST}（已由 ~/.ai-global/ 涵蓋）" >&2
       return 0  # 跳過
@@ -69,7 +69,7 @@ list_items() {
   list_dir "$ROOT/steering" -name "*.md"   # kiro
 
   # plugins（Claude 特有）
-  # 只輸出路徑，內容交給 read_files；不能在這裡 cat，否則 JSON 的每一行都會被當成檔名
+  # 只輸出路徑，內容交給 scan-report.sh；不能在這裡 cat，否則 JSON 的每一行都會被當成檔名
   if [ -f "$ROOT/plugins/installed_plugins.json" ]; then
     echo "$ROOT/plugins/installed_plugins.json"
   fi
@@ -77,22 +77,11 @@ list_items() {
     \( -name "*.md" -o -name "*.json" -o -name "*.js" -o -name "*.ts" -o -name "*.sh" \)
 }
 
-# ── L2：讀取所有檔案內容（超過 50KB 略過）───────────────────────────────────
+# ── L2：輸出檔案清單、規則命中與內容（由 scan-report.sh 處理）──────────────
 
-read_files() {
-  while IFS= read -r FILE; do
-    local SIZE
-    SIZE=$(wc -c < "$FILE" 2>/dev/null || echo 0)
-    if [ "$SIZE" -gt 51200 ]; then
-      echo "[SKIP: 超過 50KB] $FILE"
-    else
-      echo "=== $FILE ==="
-      cat "$FILE"
-    fi
-  done
-}
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # ── 主流程 ───────────────────────────────────────────────────────────────────
 
 echo "=== 掃描根目錄：$SCAN_ROOT ==="
-list_items "$SCAN_ROOT" | sort -u | read_files
+list_items "$SCAN_ROOT" | sort -u | bash "$SCRIPT_DIR/scan-report.sh"

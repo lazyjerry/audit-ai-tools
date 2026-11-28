@@ -93,6 +93,7 @@ GitHub スキャンモードでは、共通ルールに加えて次の点も分�
 | [rules.md](rules.md) | セキュリティ検査ルール A-F |
 | [behaviors.md](behaviors.md) | GitHub リポジトリ種別の検出と挙動分析ルール |
 | [templates.md](templates.md) | ローカルスキャンと GitHub スキャンのレポートテンプレート |
+| [signatures.tsv](signatures.tsv) | スキャンスクリプトが照合するルールのシグネチャ |
 
 ## 使用例
 
